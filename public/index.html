@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>syl.studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+
+    /* ── tokens ── */
+    :root {
+      --bg:        #0c0c10;
+      --surface:   #13131a;
+      --border:    rgba(255,255,255,0.08);
+      --text:      #f0eef8;        /* bright, readable */
+      --subtle:    #9591a8;        /* labels, hints — still legible */
+      --accent:    #c4bde0;        /* moon lavender — used sparingly */
+      --error:     #e07878;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ── stars ── */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .stars span {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--d) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: var(--o); }
+      to   { opacity: calc(var(--o) * 0.1); }
+    }
+
+    /* ── moon ── */
+    .moon {
+      position: fixed;
+      top: -140px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 60% 20%, rgba(255,255,255,0.06) 0%, transparent 20%),
+        radial-gradient(circle at 28% 52%, rgba(0,0,0,0.22) 0%, transparent 24%),
+        radial-gradient(circle at 68% 58%, rgba(0,0,0,0.15) 0%, transparent 16%),
+        radial-gradient(circle at 44% 72%, rgba(0,0,0,0.12) 0%, transparent 14%),
+        radial-gradient(circle at 18% 28%, rgba(255,255,255,0.04) 0%, transparent 18%),
+        radial-gradient(circle at 36% 40%, #ddd8ee 0%, #b2aac8 35%, #7a7090 65%, #312d40 100%);
+      box-shadow:
+        0 0 100px 40px rgba(180,170,220,0.07),
+        0 0 200px 80px rgba(140,130,180,0.04);
+      animation: float 9s ease-in-out infinite alternate;
+    }
+    @keyframes float {
+      from { transform: translateX(-50%) translateY(0); }
+      to   { transform: translateX(-50%) translateY(12px); }
+    }
+
+    /* ── grain ── */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px;
+    }
+
+    /* ── layout ── */
+    .page {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 480px;
+      padding-top: 200px;
+      animation: rise 1.4s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── header ── */
+    .wordmark {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 0.7rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .sub {
+      font-size: 0.8rem;
+      color: var(--subtle);
+      letter-spacing: 0.06em;
+      margin-bottom: 48px;
+    }
+
+    /* ── form card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 32px;
+    }
+
+    .field {
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      margin-bottom: 8px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 0.95rem;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      -webkit-appearance: none;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: rgba(255,255,255,0.2);
+    }
+
+    input:focus, textarea:focus {
+      border-color: rgba(196,189,224,0.4);
+      background: rgba(196,189,224,0.04);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+      line-height: 1.65;
+    }
+
+    /* ── button ── */
+    button {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px;
+      background: var(--accent);
+      color: #0c0c10;
+      border: none;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    button:hover  { opacity: 0.88; }
+    button:active { transform: scale(0.99); }
+
+    /* ── response message ── */
+    #result {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      background: rgba(196,189,224,0.07);
+      color: var(--accent);
+      border: 1px solid rgba(196,189,224,0.15);
+    }
+
+    #result.error {
+      background: rgba(224,120,120,0.07);
+      color: var(--error);
+      border-color: rgba(224,120,120,0.2);
+    }
+
+    /* ── footer links ── */
+    .links {
+      margin-top: 20px;
+      display: flex;
+      gap: 20px;
+      justify-content: flex-end;
+    }
+
+    .links a {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--subtle);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .links a:hover { color: var(--text); }
+
+    /* ── responsive ── */
+    @media (max-width: 520px) {
+      .page { padding-top: 160px; }
+      .moon { width: 280px; height: 280px; top: -100px; }
+      .card { padding: 28px 20px; }
+    }
+
+    @media (max-width: 360px) {
+      .page { padding-top: 140px; }
+      h1 { font-size: 1.75rem; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="stars" id="stars"></div>
+  <div class="moon"></div>
+  <div class="grain"></div>
+
+  <main class="page">
+
+    <p class="wordmark">syl.studio</p>
+    <h1>Leave a word<br>with the moon.</h1>
+    <p class="sub">She keeps everything you send.</p>
+
+    <div class="card">
+
+      <div class="field">
+        <label for="fullname">Name</label>
+        <input type="text" id="fullname" placeholder="Your full name" autocomplete="name" />
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="your@email.com" autocomplete="email" />
+      </div>
+
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" placeholder="Say whatever is on your mind..."></textarea>
+      </div>
+
+      <button onclick="submitForm()">Send message</button>
+
+      <div id="result"></div>
+
+      <div class="links">
+        <a href="/api/messages" target="_blank">View log</a>
+        <a href="/api/messages/last" target="_blank">Last message</a>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // generate stars
+    const sky = document.getElementById('stars');
+    for (let i = 0; i < 130; i++) {
+      const s = document.createElement('span');
+      const size = Math.random() * 1.6 + 0.3;
+      s.style.cssText = `
+        width: ${size}px;
+        height: ${size}px;
+        top: ${Math.random() * 100}%;
+        left: ${Math.random() * 100}%;
+        --o: ${(Math.random() * 0.45 + 0.1).toFixed(2)};
+        --d: ${(Math.random() * 5 + 3).toFixed(1)}s;
+        animation-delay: ${(Math.random() * 6).toFixed(1)}s;
+      `;
+      sky.appendChild(s);
+    }
+
+    async function submitForm() {
+      const fullname = document.getElementById('fullname').value.trim();
+      const email    = document.getElementById('email').value.trim();
+      const message  = document.getElementById('message').value.trim();
+      const result   = document.getElementById('result');
+
+      result.style.display = 'none';
+      result.className = '';
+
+      try {
+        const res  = await fetch('/api/messages', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ fullname, email, message }),
+          credentials: 'same-origin'
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          result.innerHTML = `Message saved. The moon is holding ${data.totalMessages} so far.`;
+        } else {
+          result.className = 'error';
+          result.innerHTML = data.error;
+        }
+
+      } catch (err) {
+        result.className = 'error';
+        result.innerHTML = 'Could not reach the server. Make sure it is running.';
+      }
+
+      result.style.display = 'block';
+    }
+  </script>
+
+</body>
+</html>
